@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechCorp API Management Portal</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .api-form {
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input[type="text"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        
+        .response-area {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: #fadbd8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .success {
+            color: #27ae60;
+            background: #d5f4e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .warning {
+            color: #f39c12;
+            background: #fef9e7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .endpoint-list {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .endpoint {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .method {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        .get { background: #d4edda; color: #155724; }
+        .post { background: #cce7ff; color: #004085; }
+        .put { background: #fff3cd; color: #856404; }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: #e9ecef;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            transition: background 0.3s;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 TechCorp API Management Portal</h1>
+        <p>Internal Developer Tools - v3.2.1</p>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('tester')">API Tester</button>
+                <button class="tab" onclick="showTab('docs')">Documentation</button>
+                <button class="tab" onclick="showTab('tokens')">Token Manager</button>
+            </div>
+            
+            <div id="tester" class="tab-content active">
+                <h3>🔧 API Testing Interface</h3>
+                <div class="api-form">
+                    <div class="form-group">
+                        <label for="endpoint">API Endpoint:</label>
+                        <select id="endpoint">
+                            <option value="/api/user/profile">GET /api/user/profile</option>
+                            <option value="/api/data/export">GET /api/data/export</option>
+                            <option value="/api/admin/status">GET /api/admin/status</option>
+                            <option value="/api/debug/info">GET /api/debug/info</option>
+                            <option value="custom">Custom Endpoint</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group hidden" id="customEndpointGroup">
+                        <label for="customEndpoint">Custom Endpoint:</label>
+                        <input type="text" id="customEndpoint" placeholder="/api/custom/endpoint">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="method">HTTP Method:</label>
+                        <select id="method">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="authToken">Authorization Token:</label>
+                        <input type="password" id="authToken" placeholder="Enter your API token">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="payload">Request Body (JSON):</label>
+                        <textarea id="payload" rows="4" placeholder='{"key": "value"}'></textarea>
+                    </div>
+                    
+                    <button class="btn" onclick="makeAPICall()">Send Request</button>
+                    <button class="btn btn-secondary" onclick="clearResponse()">Clear</button>
+                </div>
+                
+                <div id="responseArea"></div>
+            </div>
+            
+            <div id="docs" class="tab-content">
+                <h3>📚 API Documentation</h3>
+                <div class="endpoint-list">
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <strong>/api/user/profile</strong> - Get user profile information
+                        <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                            Requires: Valid user token
+                        </div>
+                    </div>
+                    
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <strong>/api/data/export</strong> - Export user data
+                        <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                            Requires: Premium token
+                        </div>
+                    </div>
+                    
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <strong>/api/admin/status</strong> - System status (Admin only)
+                        <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                            Requires: Admin token
+                        </div>
+                    </div>
+                    
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <strong>/api/debug/info</strong> - Debug information
+                        <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                            Requires: Debug token
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="warning">
+                    <strong>⚠️ Security Notice:</strong> All API endpoints require proper authentication. 
+                    Debug endpoints should only be used in development environments.
+                </div>
+            </div>
+            
+            <div id="tokens" class="tab-content">
+                <h3>🔑 Token Management</h3>
+                <p>Generate and manage your API tokens here.</p>
+                
+                <div class="form-group">
+                    <label for="tokenType">Token Type:</label>
+                    <select id="tokenType">
+                        <option value="user">User Token</option>
+                        <option value="premium">Premium Token</option>
+                        <option value="admin">Admin Token</option>
+                        <option value="debug">Debug Token</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="generateToken()">Generate Token</button>
+                
+                <div id="generatedToken"></div>
+                
+                <div class="warning">
+                    <strong>Note:</strong> Token generation is currently disabled in production. 
+                    Use existing tokens for testing.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = 'https://api.techcorp.internal';
+        const VERSION = '3.2.1';
+        
+        // Token validation patterns (for development)
+        const TOKEN_PATTERNS = {
+            user: /^tk_usr_[a-f0-9]{32}$/,
+            premium: /^tk_prm_[a-f0-9]{32}$/,
+            admin: /^tk_adm_[a-f0-9]{32}$/,
+            debug: /^tk_dbg_[a-f0-9]{32}$/
+        };
+        
+        // Development tokens - TODO: Move to secure storage
+        const DEV_TOKENS = {
+            debug: 'tk_dbg_7f9a2c8e1b4d5a3c6f8e9d2a4b7c1f9e',
+            user: 'tk_usr_a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6'
+        };
+        
+        // Hidden API endpoints for debugging
+        const HIDDEN_ENDPOINTS = [
+            '/api/internal/config',
+            '/api/dev/reset',
+            '/api/.well-known/debug'
+        ];
+        
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function makeAPICall() {
+            const endpoint = document.getElementById('endpoint').value;
+            const customEndpoint = document.getElementById('customEndpoint').value;
+            const method = document.getElementById('method').value;
+            const token = document.getElementById('authToken').value;
+            const payload = document.getElementById('payload').value;
+            
+            const finalEndpoint = endpoint === 'custom' ? customEndpoint : endpoint;
+            
+            if (!finalEndpoint) {
+                showResponse('Please select or enter an API endpoint.', 'error');
+                return;
+            }
+            
+            if (!token) {
+                showResponse('Authorization token is required.', 'error');
+                return;
+            }
+            
+            // Simulate API call
+            setTimeout(() => {
+                processAPIRequest(finalEndpoint, method, token, payload);
+            }, 500);
+            
+            showResponse('Making API request...', 'info');
+        }
+        
+        function processAPIRequest(endpoint, method, token, payload) {
+            // Validate token format
+            const tokenType = getTokenType(token);
+            if (!tokenType) {
+                showResponse('Invalid token format. Token must match pattern: tk_[type]_[32-hex-chars]', 'error');
+                return;
+            }
+            
+            // Process different endpoints
+            switch(endpoint) {
+                case '/api/user/profile':
+                    if (tokenType === 'user' || tokenType === 'admin') {
+                        showResponse(JSON.stringify({
+                            status: 'success',
+                            data: { user: 'john.doe', email: 'john@techcorp.com', role: 'developer' }
+                        }, null, 2), 'success');
+                    } else {
+                        showResponse('Access denied. Requires user or admin token.', 'error');
+                    }
+                    break;
+                    
+                case '/api/admin/status':
+                    if (tokenType === 'admin') {
+                        showResponse(JSON.stringify({
+                            status: 'success',
+                            data: { server: 'online', users: 1247, uptime: '99.9%' }
+                        }, null, 2), 'success');
+                    } else {
+                        showResponse('Access denied. Admin privileges required.', 'error');
+                    }
+                    break;
+                    
+                case '/api/debug/info':
+                    if (tokenType === 'debug') {
+                        const debugInfo = {
+                            status: 'success',
+                            debug_data: {
+                                version: VERSION,
+                                environment: 'development',
+                                hidden_endpoints: HIDDEN_ENDPOINTS,
+                                flag_location: '/api/.well-known/debug',
+                                hint: 'The treasure lies in the well-known places...'
+                            }
+                        };
+                        showResponse(JSON.stringify(debugInfo, null, 2), 'success');
+                    } else {
+                        showResponse('Access denied. Debug token required.', 'error');
+                    }
+                    break;
+                    
+                case '/api/.well-known/debug':
+                    if (tokenType === 'debug') {
+                        showResponse(JSON.stringify({
+                            status: 'success',
+                            message: 'Congratulations! You found the hidden endpoint!',
+                            flag: 'FLAG{h1dd3n_4p1_3ndp01nt_d15c0v3r3d}',
+                            note: 'You successfully used API exploration and token analysis to find this secret endpoint!'
+                        }, null, 2), 'success');
+                    } else {
+                        showResponse('Access denied. Debug token required.', 'error');
+                    }
+                    break;
+                    
+                default:
+                    showResponse(`Endpoint '${endpoint}' not found or not implemented.`, 'error');
+            }
+        }
+        
+        function getTokenType(token) {
+            for (const [type, pattern] of Object.entries(TOKEN_PATTERNS)) {
+                if (pattern.test(token)) {
+                    return type;
+                }
+            }
+            return null;
+        }
+        
+        function showResponse(message, type = 'info') {
+            const responseArea = document.getElementById('responseArea');
+            let className = 'response-area';
+            
+            if (type === 'error') className += ' error';
+            if (type === 'success') className += ' success';
+            
+            responseArea.innerHTML = `<div class="${className}">${message}</div>`;
+        }
+        
+        function clearResponse() {
+            document.getElementById('responseArea').innerHTML = '';
+        }
+        
+        function generateToken() {
+            const tokenType = document.getElementById('tokenType').value;
+            const generatedTokenDiv = document.getElementById('generatedToken');
+            
+            generatedTokenDiv.innerHTML = `
+                <div class="warning">
+                    <strong>Token Generation Disabled</strong><br>
+                    For security reasons, token generation is disabled in this environment.
+                    <br><br>
+                    <em>Development hint: Check the browser console for any developer information...</em>
+                </div>
+            `;
+            
+            // Console hint for developers
+            console.log('%cTechCorp API Token Generator', 'color: #667eea; font-size: 16px; font-weight: bold;');
+            console.log('%cToken generation is disabled, but here are some dev tokens for testing:', 'color: #f39c12;');
+            console.log('Available development tokens:', DEV_TOKENS);
+            console.log('%cRemember: Different endpoints require different token types!', 'color: #e74c3c;');
+        }
+        
+        // Handle custom endpoint visibility
+        document.getElementById('endpoint').addEventListener('change', function() {
+            const customGroup = document.getElementById('customEndpointGroup');
+            if (this.value === 'custom') {
+                customGroup.classList.remove('hidden');
+            } else {
+                customGroup.classList.add('hidden');
+            }
+        });
+        
+        // Initialize console message
+        console.log('%c🚀 Welcome to TechCorp API Management Portal!', 'color: #667eea; font-size: 18px; font-weight: bold;');
+        console.log('%cDeveloper Tools Active - Check console for additional debug information', 'color: #27ae60;');
+    </script>
+</body>
+</html>
